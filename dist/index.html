@@ -1,0 +1,908 @@
+
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#9333ea">
+    <meta name="description" content="Professionelles Werkzeug zur Berechnung von Umzugspreisen mit intelligenter Möbelerkennung">
+    <meta name="keywords" content="Umzugsrechner, Umzugskosten, Preiskalkulator, Möbelumzug">
+    <meta name="author" content="SmartMover">
+    
+    <!-- PWA Support -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCBmaWxsPSIjOTMzM2VhIiB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjEwMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpIj5SJKEA8L3RleHQ+PC9zdmc+">
+    
+    <!-- Apple iOS Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SmartMover">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48cmVjdCBmaWxsPSIjOTMzM2VhIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgcng9IjQwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtc2l6ZT0iOTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSI+UJKEA8L3RleHQ+PC9zdmc+">
+    
+    <!-- Splash Screen iOS -->
+    <link rel="apple-touch-startup-image" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTI1IDI0MzYiPjxyZWN0IGZpbGw9IiMwZjA3MjYiIHdpZHRoPSIxMTI1IiBoZWlnaHQ9IjI0MzYiLz48cmVjdCBmaWxsPSIjOTMzM2VhIiB3aWR0aD0iMTEyNSIgaGVpZ2h0PSI2MDAiIHk9IjEyMDAiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZm9udC1zaXplPSIyMDAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjOTMzM2VhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpIj5TbWFydE1vdmVyPC90ZXh0Pjwvc3ZnPg==" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)">
+    <link rel="apple-touch-startup-image" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MzQgMTE5NCI+PHJlY3QgZmlsbD0iIzBmMDcyNiIgd2lkdGg9IjgzNCIgaGVpZ2h0PSIxMTk0Ii8+PHJlY3QgZmlsbD0iIzkzMzNlYSIgd2lkdGg9IjgzNCIgaGVpZ2h0PSIzMDAiIHk9IjU1MCIvPjx0ZXh0IHg9IjUwJSIgeT0iMzAlIiBmb250LXNpemU9IjEyMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM5MzMzZWEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWkiPlNtYXJ0TW92ZXI8L3RleHQ+PC9zdmc+" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)">
+    
+    <!-- Android Chrome Support -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="msapplication-TileColor" content="#9333ea">
+    <meta name="msapplication-config" content="/browserconfig.xml">
+    
+    <!-- Miscellaneous -->
+    <meta name="format-detection" content="telephone=no">
+    <meta name="format-detection" content="email=no">
+    
+    <title>SmartMover Pro - Umzugsrechner</title>
+
+    <!-- 1. Erforderliche Bibliotheken (Tailwind, React, Babel) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind-Konfiguration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkPurple: '#1a103c',
+                        deepBlue: '#0f0726',
+                        primary: '#9333ea', // purple-600
+                    },
+                    fontFamily: {
+                        sans: ['system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; width: 100%; }
+        body { background-color: #0f0726; color: white; font-family: system-ui, -apple-system, sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .glass-input { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); color: white; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1a103c; }
+        ::-webkit-scrollbar-thumb { background: #581c87; border-radius: 3px; }
+        /* Splash Screen */
+        #root { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .splash-screen { position: fixed; inset: 0; background: linear-gradient(135deg, #0f0726 0%, #1a0d2e 50%, #130f25 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; animation: fadeOut 0.5s ease-out 2.5s forwards; }
+        .splash-logo { font-size: 4rem; font-weight: bold; color: #9333ea; margin-bottom: 1rem; animation: scaleIn 0.6s ease-out; }
+        .splash-text { font-size: 1.5rem; color: white; font-weight: 600; animation: slideUp 0.6s ease-out 0.2s backwards; }
+        .splash-subtitle { font-size: 0.875rem; color: #c084fc; margin-top: 0.5rem; animation: slideUp 0.6s ease-out 0.4s backwards; }
+        .splash-loader { width: 40px; height: 40px; margin-top: 2rem; border: 3px solid rgba(147, 51, 234, 0.2); border-top: 3px solid #9333ea; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+        @keyframes scaleIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        /* Safe area support for notched devices */
+        @supports (padding: max(0px)) {
+            body { padding-top: max(0px, env(safe-area-inset-top)); padding-left: max(0px, env(safe-area-inset-left)); padding-right: max(0px, env(safe-area-inset-right)); padding-bottom: max(0px, env(safe-area-inset-bottom)); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-logo">R&A</div>
+        <div class="splash-text">SmartMover</div>
+        <div class="splash-subtitle">Professioneller Umzugsrechner</div>
+        <div class="splash-loader"></div>
+    </div>
+
+    <div id="root"></div>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(err => {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+        
+        window.addEventListener('load', () => {
+            const splash = document.getElementById('splash-screen');
+            if (splash) {
+                setTimeout(() => {
+                    splash.style.opacity = '0';
+                    splash.style.pointerEvents = 'none';
+                }, 3000);
+            }
+        });
+    </script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback } = React;
+
+        // --- 2. Definition der Symbole (Inline SVGs) ---
+        const Icons = {
+            Truck: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><path d="M14 17h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>,
+            Search: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>,
+            PackageOpen: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22v-9"/><path d="M12 13V4"/><path d="M15 22v-9"/><path d="M18 13V4"/><path d="M21 22v-9"/><path d="M21 13V4"/><path d="M3 3v18h18V3H3z"/></svg>, // Simplified box
+            Copy: () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>,
+            CheckCircle: () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>,
+            Sofa: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 9V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2"/><path d="M2 11h20v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><path d="M4 11v8"/><path d="M20 11v8"/><path d="M9 21v-4a2 2 0 0 0-2-2H5"/><path d="M15 21v-4a2 2 0 0 1 2-2h2"/></svg>,
+            Bedroom: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>,
+            Kitchen: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 10V2H6v8"/><path d="M2 14h20"/><path d="M6 14v7"/><path d="M18 14v7"/><path d="M2 14v-2c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2v2"/></svg>,
+            LivingRoom: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 17h2v-2a2 2 0 0 0-2-2h-3v-3L10 9h4a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4l5 4v2H4a2 2 0 0 0-2 2v2h20"/><path d="M4 17v4"/><path d="M20 17v4"/></svg>,
+            Refrigerator: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M5 10h14"/><path d="M15 2v20"/></svg>, 
+            WashingMachine: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M3 11h18"/><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3"/></svg>,
+            Table: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 15h16"/><path d="M4 15v6"/><path d="M20 15v6"/><path d="M2 9h20v6H2z"/><path d="M7 9V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4"/></svg>,
+            Tv: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>,
+            Box: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22.08V12"/></svg>,
+            Minus: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/></svg>,
+            Plus: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>,
+            Elevator: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 10l3-3 3 3"/><path d="M9 14l3 3 3-3"/></svg>,
+            Euro: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18.89 12.06c.7-.62 1.11-1.57 1.11-2.61V8c0-2.2-1.8-4-4-4H7a4 4 0 0 0-4 4v.5c0 2.2 1.8 4 4 4h7"/><path d="M20 16c0 2.2-1.8 4-4 4H7a4 4 0 0 1-4-4v-.5c0-2.2 1.8-4 4-4h13"/></svg>,
+            Crane: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2v20"/><path d="M14 2v20"/><path d="M17 19h3"/><path d="M4 19h3"/><path d="M6 22l6-4 6 4"/><path d="M12 18V2"/></svg>, // Simplified Crane/Winch icon
+            Weight: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 13c0 5-4 9-9 9s-9-4-9-9 4-9 9-9 9 4 9 9Z"/><path d="M11 7v6h4"/></svg>, // Placeholder for Heavy Item
+        };
+
+        // --- 3. Daten und Konstanten (Data) ---
+        const VAT_RATE = 0.19; // 19% Value Added Tax (Germany Standard)
+        const PRICING = {
+            hourlyRate2Men: 115, 
+            hourlyRate3Men: 155, 
+            hourlyRate4Men: 200,
+            kmRate: 1.50, 
+            floorFeePerMan: 20, // Cost per man per floor
+            minHours: 3,
+            heavyItemBaseFee: 150 // Base fee for heavy, non-standard items
+        };
+        
+        const ROOMS = [
+            { id: 'bedroom', name: 'Schlafzimmer', icon: Icons.Bedroom },
+            { id: 'livingroom', name: 'Wohnzimmer', icon: Icons.LivingRoom },
+            { id: 'kitchen', name: 'Küche', icon: Icons.Kitchen },
+            { id: 'other', name: 'Sonstiges/Lager', icon: Icons.Box },
+        ];
+
+        const FURNITURE_CATALOG = [
+            { id: 'sofa', name: 'Sofa/Couch', icon: Icons.Sofa, rooms: ['livingroom'], sizes: { s: 1.0, m: 1.5, l: 2.5, xl: 3.5 }, labels: { s: 'Klein (2er)', m: 'Mittel (3er)', l: 'Groß (Ecksofa)', xl: 'Riesig' } },
+            { id: 'bed', name: 'Bett/Matratze', icon: Icons.Bedroom, rooms: ['bedroom'], sizes: { s: 0.8, m: 1.2, l: 2.0, xl: 3.0 }, labels: { s: 'Einzelbett', m: 'Doppelbett', l: 'King', xl: 'Super King' } },
+            { id: 'wardrobe', name: 'Kleiderschrank/Regal', icon: Icons.Refrigerator, rooms: ['bedroom', 'livingroom', 'other'], sizes: { s: 0.5, m: 1.0, l: 2.0, xl: 3.0 }, labels: { s: 'Klein (Regal)', m: 'Mittel (1m)', l: 'Groß (2m)', xl: 'Riesig (3m+)' } },
+            { id: 'table', name: 'Tisch/Schreibtisch', icon: Icons.Table, rooms: ['livingroom', 'kitchen', 'other'], sizes: { s: 0.3, m: 0.5, l: 1.0, xl: 1.5 }, labels: { s: 'Beistelltisch', m: 'Schreibtisch', l: 'Esstisch', xl: 'Konferenztisch' } },
+            { id: 'appliances', name: 'Geräte (Waschmaschine/Kühlschrank)', icon: Icons.WashingMachine, rooms: ['kitchen', 'other'], sizes: { s: 0.5, m: 0.8, l: 1.2, xl: 1.5 }, labels: { s: 'Klein', m: 'Mittel', l: 'Groß', xl: 'Riesig' } },
+            { id: 'electronics', name: 'Fernseher/Computer', icon: Icons.Tv, rooms: ['livingroom', 'bedroom', 'other'], sizes: { s: 0.2, m: 0.5, l: 0.8, xl: 1.2 }, labels: { s: 'Monitor', m: 'TV 55"', l: 'TV 75"', xl: 'Kinolösung' } },
+            { id: 'boxes', name: 'Kartons/Kisten', icon: Icons.Box, rooms: ['other'], sizes: { s: 0.1 }, labels: { s: 'Standard' }, singleSize: true }
+        ];
+
+        const KEYWORD_MAPPING = {
+            'sofa': { id: 'sofa', size: 'l' }, 'couch': { id: 'sofa', size: 'l' }, 'ecksofa': { id: 'sofa', size: 'xl' },
+            'bett': { id: 'bed', size: 'l' }, 'matratze': { id: 'bed', size: 'm' }, 'schrank': { id: 'wardrobe', size: 'm' },
+            'kleiderschrank': { id: 'wardrobe', size: 'l' }, 'kommode': { id: 'wardrobe', size: 'm' }, 'regal': { id: 'wardrobe', size: 'm' },
+            'tisch': { id: 'table', size: 'l' }, 'esstisch': { id: 'table', size: 'l' }, 'schreibtisch': { id: 'table', size: 'm' },
+            'kühlschrank': { id: 'appliances', size: 'l' }, 'waschmaschine': { id: 'appliances', size: 'm' },
+            'spülmaschine': { id: 'appliances', size: 'm' }, 'trockner': { id: 'appliances', size: 'm' },
+            'fernseher': { id: 'electronics', size: 'l' }, 'tv': { id: 'electronics', size: 'l' },
+            'karton': { id: 'boxes', size: 's' }, 'umzugskarton': { id: 'boxes', size: 's' }
+        };
+
+        // --- 4. Logik (Logic) ---
+        const parseLeadTextLogic = (text) => {
+            if (!text.trim()) return null;
+            const newInventory = {};
+            const infoFound = [];
+            let detectedDist = 0;
+            let detectedFloorOrigin = 0;
+            let detectedFloorDest = 0;
+            let hasElevator = false;
+            let hasCrane = false; 
+
+            // 1. Distance
+            const distMatch = text.match(/bis\s*(\d+)\s*km/i) || text.match(/(\d+)\s*(?:km|kilometer)/i);
+            if (distMatch) { detectedDist = parseInt(distMatch[1]); infoFound.push(`Entfernung: ${detectedDist} km`); }
+
+            // 2. Floors & Elevator/Crane
+            if (text.toLowerCase().includes('aufzug') || text.toLowerCase().includes('lift')) {
+                hasElevator = true;
+                infoFound.push(`Aufzug: Ja`);
+            }
+            if (text.toLowerCase().includes('kran') || text.toLowerCase().includes('umzugslift')) {
+                hasCrane = true;
+                infoFound.push(`Kran/Winde: Ja`);
+            }
+
+            const floorMap = { 'erdgeschoss': 0, 'eg': 0, 'parterre': 0, 'keller': -1, 'dachgeschoss': 4 };
+            const extractFloor = (regex) => {
+                const match = text.match(regex);
+                if (match) {
+                    const val = match[1].toLowerCase().trim();
+                    if (floorMap[val] !== undefined) return floorMap[val];
+                    const num = parseInt(val);
+                    return isNaN(num) ? 0 : num;
+                }
+                return 0;
+            };
+
+            detectedFloorOrigin = extractFloor(/Auszug aus Etage:\s*(.*)/i);
+            detectedFloorDest = extractFloor(/Einzug in Etage:\s*(.*)/i);
+
+            if (detectedFloorOrigin === 0 && detectedFloorDest === 0) {
+                const genericFloors = Array.from(text.matchAll(/(\d+)\.?\s*(?:og|etage|stock)/gi));
+                if(genericFloors.length > 0) detectedFloorOrigin = parseInt(genericFloors[0][1]);
+                if(genericFloors.length > 1) detectedFloorDest = parseInt(genericFloors[1][1]);
+            }
+            infoFound.push(`Etagen: ${detectedFloorOrigin} -> ${detectedFloorDest}`);
+
+            // 3. Boxes
+            const boxMatch = text.match(/Anzahl der Umzugskartons:\s*(\d+)/i);
+            if (boxMatch) {
+                const boxCount = parseInt(boxMatch[1]);
+                newInventory['boxes-s'] = boxCount;
+                infoFound.push(`Kartons: ${boxCount}`);
+            }
+
+            // 4. Inventory Parsing
+            const objectBlockMatch = text.match(/Objekte:\s*([\s\S]*?)(?=(?:\n[A-Z])|$)/i);
+            const textToScan = objectBlockMatch ? objectBlockMatch[1] : text;
+            const items = textToScan.split(/,|\n|\s/).map(s => s.trim().toLowerCase()).filter(s => s.length > 2);
+
+            items.forEach(word => {
+                for (const [keyword, map] of Object.entries(KEYWORD_MAPPING)) {
+                    if (word.includes(keyword)) {
+                        const key = `${map.id}-${map.size}`;
+                        if(!newInventory[key]) newInventory[key] = 0;
+                        newInventory[key] += 1;
+                    }
+                }
+            });
+
+            return { inventory: newInventory, formData: { distanceKm: detectedDist, floorOrigin: detectedFloorOrigin, floorDest: detectedFloorDest, hasElevator, hasCrane, heavyItemCost: 0, packagingCost: 0, assemblyCost: 0, storageCost: 0 }, infoLog: infoFound };
+        };
+
+        const calculateQuoteLogic = (formData, totalVolume) => {
+            let { distanceKm, floorOrigin, floorDest, hasElevator, hasCrane, heavyItemCost, packagingCost, assemblyCost, storageCost } = formData;
+            
+            // 1. Estimate Team and Time (Labor)
+            if (!distanceKm || distanceKm < 1) distanceKm = 15;
+            const metric = totalVolume > 0 ? totalVolume : 1; 
+            
+            let hours = PRICING.minHours; 
+            let team = 2; 
+            let rate = PRICING.hourlyRate2Men;
+
+            if (metric <= 15) { hours = 4; team = 2; rate = PRICING.hourlyRate2Men; }
+            else if (metric <= 25) { hours = 6; team = 3; rate = PRICING.hourlyRate3Men; }
+            else if (metric <= 40) { hours = 8; team = 3; rate = PRICING.hourlyRate3Men; }
+            else { hours = 10; team = 4; rate = PRICING.hourlyRate4Men; }
+
+            // Add travel time
+            const roundTrip = distanceKm * 2;
+            const driveHours = roundTrip / 80;
+            let totalHours = hours + driveHours;
+            if (totalHours < PRICING.minHours) totalHours = PRICING.minHours;
+
+            const laborCost = totalHours * rate;
+            
+            // 2. Distance Cost
+            const distCost = (distanceKm > 50) ? (roundTrip * PRICING.kmRate) : 50; // Minimum distance fee
+            
+            // 3. Floor Cost
+            let effectiveFloorCost = 0;
+            const originFloorCharge = Math.max(0, floorOrigin); // Only floors > 0 cost
+            const destFloorCharge = Math.max(0, floorDest);
+            
+            if (!hasElevator) {
+                // Charge per floor per man for the difference
+                const floorsToCharge = originFloorCharge + destFloorCharge; 
+                effectiveFloorCost = floorsToCharge * PRICING.floorFeePerMan * team;
+            } else {
+                // Flat minimum fee for elevator logistics/truck parking
+                effectiveFloorCost = 50; 
+            }
+            
+            // 4. Extra Services Costs
+            // Aggregated costs from new dedicated fields
+            const serviceCosts = heavyItemCost + packagingCost + assemblyCost + storageCost;
+            
+            // 5. Total Net Cost
+            const totalNet = laborCost + distCost + effectiveFloorCost + serviceCosts;
+
+            const totalVAT = totalNet * VAT_RATE;
+            const totalGross = totalNet + totalVAT;
+
+            // Apply a minor buffer for the 'Max' price
+            const buffer = totalNet * 0.10; // 10% buffer
+            
+            return {
+                net: Math.round(totalNet),
+                netMax: Math.round(totalNet + buffer),
+                vat: parseFloat(totalVAT.toFixed(2)),
+                gross: Math.round(totalGross),
+                grossMax: Math.round(totalGross + buffer),
+                details: { 
+                    team, 
+                    rate,
+                    hours: totalHours.toFixed(1), 
+                    volume: totalVolume.toFixed(1), 
+                    labor: Math.round(laborCost), 
+                    dist: Math.round(distCost), 
+                    floor: Math.round(effectiveFloorCost),
+                    services: Math.round(serviceCosts),
+                    vatRate: VAT_RATE * 100
+                }
+            };
+        };
+        
+        // --- 5. Unterkomponenten (Sub-Components) ---
+
+        // Komponent für Möbelkarte bei manueller Eingabe
+        const ManualFurnitureCard = ({ room, setInventory }) => {
+            const items = FURNITURE_CATALOG.filter(item => item.rooms.includes(room.id) || room.id === 'other');
+
+            const handleAddItem = (itemId, size) => {
+                const key = `${itemId}-${size}`;
+                setInventory(prev => ({
+                    ...prev,
+                    [key]: (prev[key] || 0) + 1
+                }));
+            };
+
+            return (
+                <div className="space-y-4">
+                    <div className="flex items-center gap-2 text-purple-300 font-bold text-lg border-b border-purple-500/30 pb-2">
+                        <room.icon />
+                        <h3>{room.name}</h3>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {items.map(item => (
+                            <div key={item.id} className="glass-input p-3 rounded-xl flex flex-col gap-2">
+                                <div className="flex items-center gap-2 text-white">
+                                    <item.icon />
+                                    <span className="font-bold text-sm">{item.name}</span>
+                                </div>
+                                <div className="flex flex-wrap gap-2 pt-2 border-t border-white/10">
+                                    {Object.entries(item.sizes).map(([sizeKey, volValue]) => (
+                                        <button
+                                            key={sizeKey}
+                                            onClick={() => handleAddItem(item.id, sizeKey)}
+                                            className="text-xs px-2 py-1 rounded-full border border-purple-500 text-purple-200 bg-purple-500/10 hover:bg-purple-500/30 transition-colors"
+                                            title={`Größe: ${volValue} m³`}
+                                        >
+                                            {item.labels[sizeKey]} (+)
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+        
+        // Komponent zur Anzeige und Bearbeitung des Inventars
+        const InventoryDisplay = ({ inventory, setInventory, totalVolume, handleCalculate }) => {
+
+            const updateItemCount = (key, change) => {
+                setInventory(prev => {
+                    const newCount = (prev[key] || 0) + change;
+                    const newInv = { ...prev };
+                    if (newCount > 0) {
+                        newInv[key] = newCount;
+                    } else {
+                        delete newInv[key];
+                    }
+                    return newInv;
+                });
+            };
+
+            const groupedInventory = Object.keys(inventory).reduce((acc, key) => {
+                const [itemId, size] = key.split('-');
+                const item = FURNITURE_CATALOG.find(i => i.id === itemId);
+                if (item) {
+                    const group = item.name;
+                    if (!acc[group]) acc[group] = [];
+                    acc[group].push({ item, size, key, count: inventory[key] });
+                }
+                return acc;
+            }, {});
+
+            return (
+                <div className="animate-fade-in pb-20 relative">
+                    <div className="flex justify-between items-center mb-4 border-b border-white/10 pb-2">
+                        <h2 className="text-lg font-bold">Detaillierte Möbelliste</h2>
+                        <div className="flex items-center gap-2">
+                           <span className="text-purple-300 font-bold text-xl">{totalVolume.toFixed(2)} m³</span>
+                           <Icons.Box width="20" height="20" className="text-purple-400"/>
+                        </div>
+                    </div>
+                    
+                    <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                        {Object.entries(groupedInventory).map(([groupName, items]) => (
+                            <div key={groupName} className="p-3 rounded-xl bg-white/5">
+                                <h3 className="font-bold text-sm text-purple-300 mb-2">{groupName}</h3>
+                                {items.map(({ item, size, key, count }) => (
+                                    <div key={key} className="flex justify-between items-center py-2 border-b border-white/5 last:border-b-0">
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-xs text-gray-400">({item.labels[size]})</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <button 
+                                                onClick={() => updateItemCount(key, -1)} 
+                                                className="p-1 rounded-full bg-red-500/30 text-red-300 hover:bg-red-500/50 transition-colors"
+                                                disabled={count <= 0}
+                                            >
+                                                <Icons.Minus />
+                                            </button>
+                                            <span className="font-bold w-6 text-center">{count}</span>
+                                            <button 
+                                                onClick={() => updateItemCount(key, 1)} 
+                                                className="p-1 rounded-full bg-green-500/30 text-green-300 hover:bg-green-500/50 transition-colors"
+                                            >
+                                                <Icons.Plus />
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
+                        {totalVolume === 0 && (
+                             <div className="text-center py-10 text-gray-500">Noch kein Möbel hinzugefügt. Starten Sie mit der Analyse oder manuellen Hinzufügung.</div>
+                        )}
+                    </div>
+                    <div className="mt-4 pt-4 border-t border-white/10">
+                        <button onClick={handleCalculate} className="w-full bg-purple-600 py-3 rounded-xl font-bold hover:bg-purple-500 transition-colors text-white" disabled={totalVolume === 0}>Endbetrag berechnen</button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Komponent zur Anzeige der grundlegenden Preisdetails
+        const PricingDetails = () => (
+            <div className="glass p-4 rounded-xl mt-4 border border-purple-500/30">
+                <h4 className="text-sm font-bold text-purple-300 mb-2">Grundpreise (Netto)</h4>
+                <div className="text-xs space-y-1 text-gray-400">
+                    <div className="flex justify-between"><span>Team 2 Personen:</span> <span>{PRICING.hourlyRate2Men} €/Std.</span></div>
+                    <div className="flex justify-between"><span>Team 3 Personen:</span> <span>{PRICING.hourlyRate3Men} €/Std.</span></div>
+                    <div className="flex justify-between"><span>Team 4 Personen:</span> <span>{PRICING.hourlyRate4Men} €/Std.</span></div>
+                    <div className="flex justify-between border-t border-white/5 pt-1 mt-1"><span>Entfernungsgebühr (ab 50km):</span> <span>{PRICING.kmRate} €/km (Hin- und Rückfahrt)</span></div>
+                    <div className="flex justify-between"><span>Etagengebühr (pro Person):</span> <span>{PRICING.floorFeePerMan} €/Etage</span></div>
+                    <div className="flex justify-between"><span>Mehrwertsteuer (VAT):</span> <span>{(VAT_RATE * 100).toFixed(0)} %</span></div>
+                </div>
+            </div>
+        );
+
+
+        // Komponent zur Anzeige des Preisergebnisses
+        const QuoteResultCard = ({ quote, formData, copyToClipboard, copied }) => {
+            const isGross = formData.includeVAT;
+            const minPrice = isGross ? quote.gross : quote.net;
+            const maxPrice = isGross ? quote.grossMax : quote.netMax;
+            const statusText = isGross ? "الإجمالي (شامل VAT)" : "الصافي (Netto)";
+
+            const totalServices = formData.heavyItemCost + formData.packagingCost + formData.assemblyCost + formData.storageCost;
+
+            return (
+                <div className="glass p-6 rounded-3xl text-center">
+                    <h3 className="text-purple-200 text-xs font-bold uppercase mb-2">Kostenschätzung ({statusText})</h3>
+                    <div className="flex items-center justify-center gap-2 mb-6 text-white">
+                        <span className="text-5xl font-bold">{minPrice}</span>
+                        <span className="text-xl text-purple-300">-</span>
+                        <span className="text-5xl font-bold">{maxPrice}</span>
+                        <span className="text-xl font-light text-purple-300">€</span>
+                    </div>
+                    
+                    {/* Breakdown of Net Costs */}
+                    <div className="glass-input p-4 rounded-xl text-left space-y-2 text-sm text-gray-300 mb-4">
+                        <div className="flex justify-between text-purple-200"><span>Team/Stundensatz:</span> <b className="text-white">{quote.details.team} Personen ({quote.details.rate}€/Std.)</b></div>
+                        <div className="flex justify-between"><span>Geschätzte Gesamtzeit:</span> <b className="text-white">{quote.details.hours} Stunden</b></div>
+                        <div className="flex justify-between border-t border-white/10 pt-2 mt-2"><span>Arbeitskosten (Netto):</span> <b className="text-white">{quote.details.labor} €</b></div>
+                        <div className="flex justify-between"><span>Entfernungs-/Kraftstoffkosten (Netto):</span> <b className="text-white">{quote.details.dist} €</b></div>
+                        <div className="flex justify-between"><span>Etagengebühren (Netto):</span> <b className="text-white">{quote.details.floor} €</b></div>
+                        {totalServices > 0 && 
+                            <div className="flex justify-between text-green-300"><span>Gesamt Zusatzleistungen (Netto):</span> <b className="text-white">{quote.details.services} €</b></div>
+                        }
+                        <div className="flex justify-between text-lg font-bold border-t border-purple-500 pt-2 mt-2">
+                            <span>Gesamtnetto (NETTO):</span> <span className="text-white">{quote.net} €</span>
+                        </div>
+                        
+                        {/* VAT and Gross if enabled */}
+                        {formData.includeVAT && (
+                            <>
+                                <div className="flex justify-between text-sm text-gray-400">
+                                    <span>Mehrwertsteuer ({quote.details.vatRate}%):</span> <span>{quote.vat} €</span>
+                                </div>
+                                <div className="flex justify-between text-xl font-bold text-purple-400 border-t border-white/10 pt-2">
+                                    <span>Gesamtbrutto (BRUTTO):</span> <span className="text-white">{quote.gross} €</span>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                    
+                    {/* Copy Block */}
+                    <div className="glass-input p-3 rounded-xl text-xs font-mono text-gray-400 text-left relative" dir="ltr">
+                        <button onClick={copyToClipboard} className="absolute top-2 right-2 hover:text-white">
+                            {copied ? <Icons.CheckCircle /> : <Icons.Copy />}
+                        </button>
+                        <p>Sehr geehrte Damen und Herren,</p>
+                        <p className="font-bold text-white mt-1">
+                            {isGross 
+                                ? `Festpreisangebot: ${quote.gross}€ - ${quote.grossMax}€ (Brutto inkl. ${quote.details.vatRate}%)`
+                                : `Festpreisangebot: ${quote.net}€ - ${quote.netMax}€ (Netto)`}
+                        </p>
+                        <p className="text-gray-400 mt-1">Details: {quote.details.team} Mann, ca. {quote.details.volume}m³, ca. {quote.details.hours} Stunden, {formData.distanceKm}km.</p>
+                        <p className="text-gray-400">
+                             {!formData.hasElevator ? 'Zzgl. Treppenzuschlag.' : 'Mit Aufzug.'}
+                             {formData.hasCrane && ' (Kran-Service erforderlich)'}
+                             {totalServices > 0 && ` Zzgl. ${totalServices}€ für Zusatzleistungen.`}
+                        </p>
+                    </div>
+                </div>
+            )
+        };
+
+        // --- 6. Hauptanwendung (App Component) ---
+        function App() {
+            const [activeTab, setActiveTab] = useState('text');
+            const [textInput, setTextInput] = useState("");
+            const [inventory, setInventory] = useState({});
+            const [totalVolume, setTotalVolume] = useState(0);
+            const [formData, setFormData] = useState({ 
+                distanceKm: 15, 
+                floorOrigin: 0, 
+                floorDest: 0, 
+                hasElevator: false, 
+                hasCrane: false, // New field for crane
+                heavyItemCost: 0, // New field for heavy items
+                packagingCost: 0, // New field for packaging
+                assemblyCost: 0, // New field for assembly
+                storageCost: 0, // New field for storage
+                includeVAT: true 
+            });
+            const [quote, setQuote] = useState(null);
+            const [extractedInfo, setExtractedInfo] = useState([]);
+            const [copied, setCopied] = useState(false);
+            const [activeRoom, setActiveRoom] = useState(ROOMS[0].id);
+
+            // Berechnen der Gesamtgröße bei Inventaränderung
+            useEffect(() => {
+                let vol = 0;
+                Object.entries(inventory).forEach(([key, count]) => {
+                    const [itemId, size] = key.split('-');
+                    const item = FURNITURE_CATALOG.find(i => i.id === itemId);
+                    if (item && item.sizes[size]) { vol += item.sizes[size] * count; }
+                });
+                setTotalVolume(vol);
+            }, [inventory]);
+
+            // Funktion zum Ändern der Formulardaten 
+            const handleFormChange = (e) => {
+                const { name, value, type, checked } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: type === 'checkbox' ? checked : (type === 'number' ? parseFloat(value) || 0 : value)
+                }));
+            };
+
+            // Funktion zur Textanalyse
+            const handleParse = () => {
+                const result = parseLeadTextLogic(textInput);
+                if (result) {
+                    setInventory(result.inventory);
+                    setFormData(prev => ({ ...prev, ...result.formData }));
+                    setExtractedInfo(result.infoLog);
+                    setTimeout(() => setActiveTab('inventory'), 300);
+                }
+            };
+
+            // Berechnungsfunktion
+            const handleCalculate = useCallback(() => {
+                const result = calculateQuoteLogic(formData, totalVolume);
+                setQuote(result);
+            }, [formData, totalVolume]);
+            
+            // Berechnung aktualisieren, wenn sich die Daten ändern (es sei denn, die Inventargröße ist Null)
+            useEffect(() => {
+                if (totalVolume > 0 || formData.heavyItemCost > 0 || formData.packagingCost > 0 || formData.assemblyCost > 0 || formData.storageCost > 0) {
+                    handleCalculate();
+                } else {
+                    setQuote(null);
+                }
+            }, [formData, totalVolume, handleCalculate]);
+
+            // Funktion zum Kopieren des Preises
+            const copyToClipboard = () => {
+                if (!quote) return;
+                const isGross = formData.includeVAT;
+                const minPrice = isGross ? quote.gross : quote.net;
+                const maxPrice = isGross ? quote.grossMax : quote.netMax;
+                const totalServices = formData.heavyItemCost + formData.packagingCost + formData.assemblyCost + formData.storageCost;
+
+                const priceText = isGross 
+                    ? `Festpreisangebot: ${minPrice}€ - ${maxPrice}€ (Brutto inkl. ${quote.details.vatRate}%)`
+                    : `Festpreisangebot: ${minPrice}€ - ${maxPrice}€ (Netto)`;
+                
+                const servicesText = totalServices > 0 ? ` Zzgl. ${totalServices}€ für Zusatzleistungen.` : '';
+                const elevatorText = !formData.hasElevator ? 'Zzgl. Treppenzuschlag.' : 'Mit Aufzug.';
+                const craneText = formData.hasCrane ? ' (Kran-Service erforderlich)' : '';
+                
+                const text = `Sehr geehrte Damen und Herren,
+${priceText}
+Details: ${quote.details.team} Mann, ca. ${quote.details.volume}m³, ca. ${quote.details.hours} Stunden, ${formData.distanceKm}km. ${elevatorText}${craneText}${servicesText}
+`;
+                // Verwenden von document.execCommand, um sicherzustellen, dass es in eingebetteten Umgebungen funktioniert
+                try {
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = text;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                } catch (err) {
+                    console.error('Failed to copy text', err);
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-deepBlue via-[#241245] to-darkPurple p-3 sm:p-4 md:p-8 font-sans">
+                    <div className="max-w-6xl mx-auto">
+                        
+                        {/* Header */}
+                        <div className="glass p-3 sm:p-4 mb-4 sm:mb-6 rounded-2xl flex justify-between items-center">
+                            <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                                <div className="bg-purple-600 p-1.5 sm:p-2 rounded-lg text-white flex-shrink-0">
+                                    <Icons.Truck width="24" height="24" />
+                                </div>
+                                <div className="min-w-0">
+                                    <h1 className="text-base sm:text-lg md:text-xl font-bold truncate">Smart<span className="text-purple-300">Mover</span> Pro</h1>
+                                    <p className="text-xs text-gray-400 truncate">Tool zur Schätzung der Umzugskosten</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 md:gap-6">
+                            {/* Left Column (Input/Inventory) */}
+                            <div className="lg:col-span-7 space-y-3 sm:space-y-4">
+                                
+                                {/* Tabs Navigation */}
+                                <div className="flex glass p-1 rounded-xl gap-1 overflow-x-auto">
+                                    <button onClick={() => setActiveTab('text')} className={`flex-1 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-2 transition-all whitespace-nowrap ${activeTab === 'text' ? 'bg-purple-600 text-white' : 'text-gray-400'}`}>
+                                        <Icons.Search width="16" height="16" /> <span className="hidden sm:inline">Textanalyse</span><span className="sm:hidden">Text</span>
+                                    </button>
+                                    <button onClick={() => setActiveTab('manual')} className={`flex-1 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-2 transition-all whitespace-nowrap ${activeTab === 'manual' ? 'bg-purple-600 text-white' : 'text-gray-400'}`}>
+                                        <Icons.Plus width="16" height="16" /> <span className="hidden sm:inline">Manuelle Eingabe</span><span className="sm:hidden">Manuell</span>
+                                    </button>
+                                    <button onClick={() => setActiveTab('inventory')} className={`flex-1 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-2 transition-all whitespace-nowrap ${activeTab === 'inventory' ? 'bg-purple-600 text-white' : 'text-gray-400'}`}>
+                                        <Icons.PackageOpen width="16" height="16" /> <span className="hidden sm:inline">Inventar & Bearbeitung</span><span className="sm:hidden">Inventar</span>
+                                    </button>
+                                </div>
+
+                                {/* Main Content */}
+                                <div className="glass p-6 rounded-3xl min-h-[500px]">
+                                    {/* Text Analysis Tab */}
+                                    {activeTab === 'text' && (
+                                        <div className="animate-fade-in">
+                                            <h2 className="text-xl font-bold mb-4 text-purple-200">Kundenanfrage analysieren (Lead-Text)</h2>
+                                            <label className="block text-sm text-purple-200 mb-2">Deutscher Text:</label>
+                                            <textarea 
+                                                value={textInput} 
+                                                onChange={(e) => setTextInput(e.target.value)} 
+                                                placeholder="Anfrage: Umzug von 3. OG (ohne Aufzug) nach 1. OG (mit Aufzug). Distanz 25 km. Objekte: Sofa, 2x Kleiderschrank, 30 Kartons..." 
+                                                className="w-full h-64 glass-input rounded-xl p-4 text-sm focus:ring-2 focus:ring-purple-500 outline-none mb-4 font-mono"
+                                            ></textarea>
+                                            <button onClick={handleParse} className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 py-4 rounded-xl font-bold shadow-lg hover:scale-[1.02] transition-transform text-white">
+                                                Daten analysieren und extrahieren
+                                            </button>
+                                            {extractedInfo.length > 0 && (
+                                                <div className="mt-2 sm:mt-4 flex flex-wrap gap-1 sm:gap-2">
+                                                    {extractedInfo.map((info, i) => <span key={i} className="text-xs bg-green-500/20 px-2 py-1 rounded text-green-200 border border-green-500/30">{info}</span>)}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* Manual Entry Tab */}
+                                    {activeTab === 'manual' && (
+                                        <div className="animate-fade-in">
+                                            <h2 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-purple-200">Möbel manuell hinzufügen (nach Raum)</h2>
+                                            
+                                            {/* Room Navigation */}
+                                            <div className="flex gap-1 p-1 rounded-xl bg-white/5 mb-3 sm:mb-4 overflow-x-auto">
+                                                {ROOMS.map(room => (
+                                                    <button 
+                                                        key={room.id}
+                                                        onClick={() => setActiveRoom(room.id)}
+                                                        className={`flex-1 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-2 transition-all whitespace-nowrap ${activeRoom === room.id ? 'bg-purple-600 text-white' : 'text-gray-400 hover:bg-white/10'}`}
+                                                    >
+                                                        <room.icon width="16" height="16" /> <span className="hidden sm:inline">{room.name}</span>
+                                                    </button>
+                                                ))}
+                                            </div>
+
+                                            {/* Furniture Cards for Active Room */}
+                                            <ManualFurnitureCard 
+                                                room={ROOMS.find(r => r.id === activeRoom)} 
+                                                setInventory={setInventory} 
+                                            />
+                                        </div>
+                                    )}
+
+                                    {/* Inventory & Results Tab */}
+                                    {activeTab === 'inventory' && (
+                                        <InventoryDisplay 
+                                            inventory={inventory}
+                                            setInventory={setInventory}
+                                            totalVolume={totalVolume}
+                                            handleCalculate={handleCalculate}
+                                        />
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Right Column (Movement Details & Results) */}
+                            <div className="lg:col-span-5 space-y-3 sm:space-y-4 md:space-y-6">
+                                {/* Movement Details Card */}
+                                <div className="glass p-4 sm:p-6 rounded-3xl">
+                                    <h3 className="text-base sm:text-lg font-bold text-purple-200 mb-3 sm:mb-4 border-b border-white/10 pb-2">Umzugsdetails & Preisfaktoren</h3>
+                                    
+                                    {/* Core Factors Grid */}
+                                    <div className="grid grid-cols-2 gap-2 sm:gap-3 md:gap-4">
+                                        {/* Distance */}
+                                        <div>
+                                            <label className="block text-xs sm:text-sm font-medium text-gray-400 mb-1">Entfernung (km)</label>
+                                            <input 
+                                                type="number" 
+                                                name="distanceKm"
+                                                value={formData.distanceKm} 
+                                                onChange={handleFormChange}
+                                                className="w-full glass-input rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm text-center"
+                                                min="1"
+                                            />
+                                        </div>
+                                        {/* Heavy Item Cost */}
+                                        <div>
+                                            <label className="block text-xs sm:text-sm font-medium text-gray-400 mb-1 flex items-center gap-1">
+                                                <Icons.Weight width="12" height="12" /> <span className="hidden sm:inline">Kosten für schwere Gegenstände (Klavier/Tresor)</span><span className="sm:hidden">Schwere</span>
+                                            </label>
+                                            <input 
+                                                type="number" 
+                                                name="heavyItemCost"
+                                                value={formData.heavyItemCost} 
+                                                onChange={handleFormChange}
+                                                className="w-full glass-input rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm text-center"
+                                                placeholder="0"
+                                            />
+                                        </div>
+                                        {/* Origin Floor */}
+                                        <div>
+                                            <label className="block text-xs sm:text-sm font-medium text-gray-400 mb-1">Etage (Abholung)</label>
+                                            <input 
+                                                type="number" 
+                                                name="floorOrigin"
+                                                value={formData.floorOrigin} 
+                                                onChange={handleFormChange}
+                                                className="w-full glass-input rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm text-center"
+                                            />
+                                            <p className="text-xs text-gray-500 mt-0.5">0 = EG, -1 = Keller</p>
+                                        </div>
+                                        {/* Destination Floor */}
+                                        <div>
+                                            <label className="block text-xs sm:text-sm font-medium text-gray-400 mb-1">Etage (Lieferung)</label>
+                                            <input 
+                                                type="number" 
+                                                name="floorDest"
+                                                value={formData.floorDest} 
+                                                onChange={handleFormChange}
+                                                className="w-full glass-input rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm text-center"
+                                            />
+                                            <p className="text-xs text-gray-500 mt-0.5">0 = EG, -1 = Keller</p>
+                                        </div>
+                                    </div>
+
+                                    {/* Additional Services Costs */}
+                                    <div className="mt-4 pt-4 border-t border-white/10">
+                                        <h4 className="text-sm font-bold text-purple-300 mb-2">Zusatzleistungskosten (Netto €)</h4>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            {/* Packaging */}
+                                            <div>
+                                                <label className="block text-xs font-medium text-gray-400 mb-1">Verpackung & Packmaterial</label>
+                                                <input 
+                                                    type="number" 
+                                                    name="packagingCost"
+                                                    value={formData.packagingCost} 
+                                                    onChange={handleFormChange}
+                                                    className="w-full glass-input rounded-lg p-2 text-sm text-center"
+                                                    placeholder="0"
+                                                />
+                                            </div>
+                                            {/* Assembly */}
+                                            <div>
+                                                <label className="block text-xs font-medium text-gray-400 mb-1">Montage & Demontage</label>
+                                                <input 
+                                                    type="number" 
+                                                    name="assemblyCost"
+                                                    value={formData.assemblyCost} 
+                                                    onChange={handleFormChange}
+                                                    className="w-full glass-input rounded-lg p-2 text-sm text-center"
+                                                    placeholder="0"
+                                                />
+                                            </div>
+                                            {/* Storage */}
+                                            <div>
+                                                <label className="block text-xs font-medium text-gray-400 mb-1">Lagerbewirtschaftung</label>
+                                                <input 
+                                                    type="number" 
+                                                    name="storageCost"
+                                                    value={formData.storageCost} 
+                                                    onChange={handleFormChange}
+                                                    className="w-full glass-input rounded-lg p-2 text-sm text-center"
+                                                    placeholder="0"
+                                                />
+                                            </div>
+                                            {/* Spacer/Placeholder */}
+                                            <div></div>
+                                        </div>
+                                    </div>
+
+                                    {/* Toggles (Elevator, Crane, VAT) */}
+                                    <div className="mt-4 pt-4 border-t border-white/10 space-y-3">
+                                        <label className="flex items-center space-x-3 space-x-reverse cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                name="hasElevator"
+                                                checked={formData.hasElevator}
+                                                onChange={handleFormChange}
+                                                className="form-checkbox h-5 w-5 text-purple-600 bg-gray-700 border-gray-600 rounded"
+                                            />
+                                            <span className="text-sm font-medium text-white flex items-center gap-2">
+                                                <Icons.Elevator width="20" height="20" /> Funktionsfähiger Aufzug vorhanden
+                                            </span>
+                                        </label>
+                                        <label className="flex items-center space-x-3 space-x-reverse cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                name="hasCrane"
+                                                checked={formData.hasCrane}
+                                                onChange={handleFormChange}
+                                                className="form-checkbox h-5 w-5 text-purple-600 bg-gray-700 border-gray-600 rounded"
+                                            />
+                                            <span className="text-sm font-medium text-white flex items-center gap-2">
+                                                <Icons.Crane width="20" height="20" /> Erfordert externen Kran-/Windenservice
+                                            </span>
+                                        </label>
+                                        <label className="flex items-center space-x-3 space-x-reverse cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                name="includeVAT"
+                                                checked={formData.includeVAT}
+                                                onChange={handleFormChange}
+                                                className="form-checkbox h-5 w-5 text-purple-600 bg-gray-700 border-gray-600 rounded"
+                                            />
+                                            <span className="text-sm font-medium text-white flex items-center gap-2">
+                                                <Icons.Euro width="20" height="20" /> Mehrwertsteuer ({VAT_RATE * 100}%) im Angebot einschließen
+                                            </span>
+                                        </label>
+                                    </div>
+
+                                    {/* Pricing Details Block */}
+                                    <PricingDetails />
+                                </div>
+
+                                {/* Quote Result Card */}
+                                {quote ? (
+                                    <QuoteResultCard quote={quote} formData={formData} copyToClipboard={copyToClipboard} copied={copied} />
+                                ) : (
+                                    <div className="h-full min-h-[200px] flex items-center justify-center text-gray-500 glass rounded-3xl border-dashed">
+                                        Bitte fügen Sie Möbel hinzu (manuell oder per Analyse) und Umzugsdetails ein, um den Preis zu berechnen.
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

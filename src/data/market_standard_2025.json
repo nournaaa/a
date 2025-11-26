@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "title": "Hamburg Market Standard 2025",
+    "version": "2025-11",
+    "currency": "EUR",
+    "notes": "Canonical price table, keyword maps and algorithm constants for automatic quote generation"
+  },
+  "pricing": {
+    "hourlyRates": {
+      "mover": 35,
+      "monteur": 50,
+      "truckPerHourMin": 60,
+      "truckPerHourMax": 100
+    },
+    "teamRates": {
+      "S": 115,
+      "M": 155,
+      "L": 200
+    },
+    "minBookingHours": 3,
+    "kmRate": 1.0,
+    "longDistanceThresholdKm": 50,
+    "travelAllowanceLower": 100,
+    "travelAllowanceUpper": 200,
+    "floorFeePerFloorPerPerson": 20,
+    "carrySurchargeMin": 50,
+    "carrySurchargeMax": 100
+  },
+  "defaults": {
+    "walkingSurcharges": { ">50": 50, ">100": 100, "veryFar": 200 },
+    "narrowStairsPenaltyPercent": 20,
+    "packingPerBox": 6,
+    "floorFeePerFloorPerPerson": 20,
+    "minBookingHours": 3,
+    "priceTiers": { "mittel": 1.0, "oberesMittel": 1.15, "hoch": 1.3 }
+  },
+  "timeEstimates": [
+    { "maxM2": 40, "hoursRange": [3,4], "team": 2 },
+    { "minM2": 41, "maxM2": 70, "hoursRange": [5,6], "team": 2 },
+    { "minM2": 71, "maxM2": 100, "hoursRange": [7,9], "team": 3 },
+    { "minM2": 101, "hoursRange": [10, 16], "team": 4 }
+  ],
+  "specials": {
+    "piano": 250,
+    "secureSafe": 250,
+    "noParkingSurcharge": 120
+  },
+  "packing": {
+    "boxBuy": 3.5,
+    "boxRent": 1.5,
+    "packRatePerHourPerPerson": 40,
+    "packPerBox": 6
+  },
+  "masterCatalog": {
+    "sofa_m": { "transport": 40, "dismantle": 0, "assembly": 0, "packing": 25, "dispose": 50 },
+    "sofa_l": { "transport": 80, "dismantle": 30, "assembly": 40, "packing": 40, "dispose": 80 },
+    "sofa_xl": { "transport": 120, "dismantle": 50, "assembly": 70, "packing": 60, "dispose": 120 },
+    "bed_m": { "transport": 30, "dismantle": 20, "assembly": 25, "packing": 15, "dispose": 30 },
+    "bed_l": { "transport": 50, "dismantle": 40, "assembly": 50, "packing": 25, "dispose": 50 },
+    "wardrobe_m": { "transport": 50, "dismantle": 40, "assembly": 60, "packing": 20, "dispose": 50 },
+    "wardrobe_l": { "transport": 90, "dismantle": 80, "assembly": 100, "packing": 40, "dispose": 90 },
+    "kitchen_per_m": { "transport": 50, "dismantle": 80, "assembly": 120, "packing": 30, "dispose": 60 },
+    "fridge_m": { "transport": 40, "dismantle": 0, "assembly": 0, "packing": 15, "dispose": 50 }
+  },
+  "keyword_map": {
+    "actions": {
+      "dismantle": ["abbauen","demontage","zerlegen","auseinanderbauen","abschrauben"],
+      "assembly": ["aufbauen","montage","installieren","zusammenbauen","anbringen"],
+      "packing": ["einpacken","verpacken","folieren","einwickeln","schutzfolie"],
+      "dispose": ["entsorgen","wegschmeißen","sperrmüll","müll","entrümpelung","recyclinghof"]
+    },
+    "furniture": {
+      "sofa_m": ["2er sofa","2-sitzer","kleines sofa","couch","sofa"],
+      "sofa_l": ["3er sofa","3-sitzer","ecksofa","l-form","couch mit recamiere"],
+      "sofa_xl": ["wohnlandschaft","u-form","schlafsofa","big sofa","xxl couch"],
+      "bed_m": ["bett","einzelbett","90x200","jugendbett"],
+      "bed_l": ["doppelbett","ehebett","140x200","180x200","gestell"],
+      "wardrobe_m": ["schrank","kleiderschrank","2-türig","drehtürenschrank"],
+      "wardrobe_l": ["schwebetürenschrank","schiebetürenschrank","3-türig","4-türig"],
+      "kitchen": ["küche","einbauküche","ebk","küchenzeile","l-küche"],
+      "fridge": ["kühlschrank","kühler","gefrierschrank"],
+      "washer": ["waschmaschine","trockner","waschtrockner"],
+      "dishwasher": ["geschirrspüler","spülmaschine"],
+      "box": ["karton","umzugskarton","kiste","boxen","bücherkarton"]
+    },
+    "attributes": {
+      "size_m": ["klein","schmal","mini","wenig"],
+      "size_l": ["groß","lang","breit","viel"],
+      "size_xl": ["schwer","massiv","riesig","hochglanz","eiche","massivholz"],
+      "fragile": ["glas","glastür","marmor","stein"],
+      "elevator": ["aufzug","fahrstuhl","lift","personenaufzug"],
+      "stairs": ["treppe","treppenhaus","kein aufzug"]
+    }
+  },
+  "validation": {
+    "benchmarkExample": {
+      "m2": 80,
+      "floor": 2,
+      "distanceKm": 150,
+      "expectedMin": 1400,
+      "expectedMax": 2200
+    }
+  }
+}

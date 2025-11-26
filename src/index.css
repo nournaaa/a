@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+	/* متغيرات للمناطق الآمنة في الايفون */
+	--sat: env(safe-area-inset-top);
+	--sab: env(safe-area-inset-bottom);
+}
+
+body {
+	margin: 0;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	background-color: #0f0726;
+  
+	/* منع السحب لأسفل لتحديث الصفحة (Elastic Scroll) */
+	overscroll-behavior-y: none;
+  
+	/* الحفاظ على المساحات الآمنة */
+	padding-top: var(--sat);
+	padding-bottom: var(--sab);
+}
+
+/* تحسين شكل التمرير */
+::-webkit-scrollbar {
+	width: 0px;
+	background: transparent; /* إخفاء شريط التمرير ليصبح مثل التطبيقات */
+}

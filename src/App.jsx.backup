@@ -1,0 +1,639 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Truck, Search, Sofa, Bed, Refrigerator, WashingMachine, 
+  Box, Tv, Table, PackageOpen, Copy, CheckCircle 
+} from 'lucide-react';
+
+// --- 1. Constants & Data (moved to ./data/constants.js) ---
+import { PRICING, FURNITURE_CATALOG, KEYWORD_MAPPING } from './data/constants.js';
+
+// --- 2. Logic Functions (imported from ./utils/logic) ---
+import { parseLeadTextLogic, calculateQuoteLogic } from './utils/logic';
+import MARKET_STANDARD from './data/market_standard_2025.json';
+
+// parseLeadTextLogic and calculateQuoteLogic are imported from ./utils/logic
+
+// خريطة للأيقونات لربط الأسماء النصية بالمكونات
+const IconMap = {
+  Sofa: <Sofa />, Bed: <Bed />, Refrigerator: <Refrigerator />,
+  WashingMachine: <WashingMachine />, Box: <Box />, Tv: <Tv />, Table: <Table />
+};
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('text'); 
+  const [textInput, setTextInput] = useState("");
+  const [inventory, setInventory] = useState({});
+  const [totalVolume, setTotalVolume] = useState(0);
+  const [formData, setFormData] = useState({ m2: 0, distanceKm: 0, floorOrigin: 0, floorDest: 0 });
+  const [quote, setQuote] = useState(null);
+  const [pricingSource, setPricingSource] = useState('local'); // 'local' or 'market'
+  const [teamOverride, setTeamOverride] = useState('auto'); // 'auto' | 'S' | 'M' | 'L'
+  // Smart quick options
+  const [numWorkersInput, setNumWorkersInput] = useState(0);
+  const [hourlyRateInput, setHourlyRateInput] = useState(0);
+  const [stairsStatus, setStairsStatus] = useState('normal'); // normal|narrow
+  const [walkingDistance, setWalkingDistance] = useState('door'); // door|50|100|very
+  const [packingProvider, setPackingProvider] = useState('self'); // self|vendor
+  const [numBoxesManual, setNumBoxesManual] = useState('');
+  const [demontage, setDemontage] = useState(false);
+  const [assembly, setAssembly] = useState(false);
+  const [priceTier, setPriceTier] = useState('mittel');
+  const [markupPercent, setMarkupPercent] = useState(20);
+  const [extractedInfo, setExtractedInfo] = useState([]);
+  const [useManualInventory, setUseManualInventory] = useState(false);
+  const [manualInventoryText, setManualInventoryText] = useState('');
+  const [quickItem, setQuickItem] = useState(FURNITURE_CATALOG[0].id);
+  const [quickSize, setQuickSize] = useState(Object.keys(FURNITURE_CATALOG[0].sizes)[0]);
+  const [quickQty, setQuickQty] = useState(1);
+  const [copied, setCopied] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState('custom');
+
+  const MOVE_TEMPLATES = {
+    small: {
+      name: 'حركة صغيرة (Small)',
+      items: [
+        { keyword: 'bett', size: 'm', qty: 1 },
+        { keyword: 'schrank', size: 'm', qty: 1 },
+        { keyword: 'tisch', size: 'm', qty: 1 }
+      ],
+      boxes: 10,
+      floorOrigin: 0,
+      floorDest: 0,
+      elevator: false,
+      distance: 15,
+      m2: 30
+    },
+    medium: {
+      name: 'حركة متوسطة (Medium)',
+      items: [
+        { keyword: 'bett', size: 'l', qty: 1 },
+        { keyword: 'schränke', size: 'l', qty: 1 },
+        { keyword: 'kleiderschrank', size: 'l', qty: 1 },
+        { keyword: 'sofa', size: 'l', qty: 1 },
+        { keyword: 'tisch', size: 'l', qty: 1 },
+        { keyword: 'kühlschrank', size: 'l', qty: 1 },
+        { keyword: 'waschmaschine', size: 'm', qty: 1 },
+        { keyword: 'fernseher', size: 'm', qty: 1 }
+      ],
+      boxes: 20,
+      floorOrigin: 0,
+      floorDest: 0,
+      elevator: false,
+      distance: 50,
+      m2: 60
+    },
+    large: {
+      name: 'حركة كبيرة (Large)',
+      items: [
+        { keyword: 'bett', size: 'l', qty: 2 },
+        { keyword: 'schränke', size: 'l', qty: 1 },
+        { keyword: 'kleiderschrank', size: 'l', qty: 1 },
+        { keyword: 'sofa', size: 'l', qty: 1 },
+        { keyword: 'tisch', size: 'l', qty: 2 },
+        { keyword: 'kühlschrank', size: 'l', qty: 1 },
+        { keyword: 'waschmaschine', size: 'm', qty: 1 },
+        { keyword: 'trockner', size: 'm', qty: 1 },
+        { keyword: 'fernseher', size: 'l', qty: 1 },
+        { keyword: 'sideboard', size: 'l', qty: 1 }
+      ],
+      boxes: 60,
+      floorOrigin: 1,
+      floorDest: 2,
+      elevator: true,
+      distance: 100,
+      m2: 85
+    }
+  };
+
+  const applyTemplate = (templateKey) => {
+    const template = MOVE_TEMPLATES[templateKey];
+    if (!template) return;
+
+    let text = '';
+    for (const item of template.items) {
+      text += `${item.keyword} ${item.qty}\n`;
+    }
+    text += `Anzahl der Umzugskartons: ${template.boxes}\n`;
+    text += `Wohnbereiche in m²: ${template.m2}\n`;
+    text += `Auszug aus Etage: ${template.floorOrigin === 0 ? 'Erdgeschoss' : template.floorOrigin}\n`;
+    text += `Einzug in Etage: ${template.floorDest === 0 ? 'Erdgeschoss' : template.floorDest}\n`;
+    text += `Aufzug am Startort: ${template.elevator ? 'Ja' : 'Nein'}\n`;
+    text += `Aufzug am Zielort: ${template.elevator ? 'Ja' : 'Nein'}`;
+
+    setManualInventoryText(text);
+  };
+
+  // Recalculate Volume
+  useEffect(() => {
+    let vol = 0;
+    Object.entries(inventory).forEach(([key, count]) => {
+      const [itemId, size] = key.split('-');
+      const item = FURNITURE_CATALOG.find(i => i.id === itemId);
+      if (item && item.sizes[size]) {
+        vol += item.sizes[size] * count;
+      }
+    });
+    setTotalVolume(vol);
+  }, [inventory]);
+
+  // Handlers
+  const handleParse = () => {
+    const result = parseLeadTextLogic(textInput);
+    if (result) {
+      setInventory(result.inventory);
+      setFormData({ ...formData, ...result.formData });
+      setExtractedInfo(result.infoLog);
+      setTimeout(() => setActiveTab('inventory'), 800);
+    }
+  };
+
+  const handleCalculate = () => {
+    const opts = {};
+    if (pricingSource === 'market') {
+      // map market pricing into overrides expected by the logic function
+      const p = MARKET_STANDARD.pricing || {};
+      // map teamRates to hourlyRateXMen keys used in the legacy PRICING
+      if (p.teamRates) {
+        opts.pricingOverrides = {
+          hourlyRate2Men: p.teamRates.S,
+          hourlyRate3Men: p.teamRates.M,
+          hourlyRate4Men: p.teamRates.L,
+          kmRate: p.kmRate || p.kmRate || (p.kmRate === undefined ? undefined : p.kmRate),
+          floorFee: p.floorFeePerFloorPerPerson || p.floorFeePerFloorPerPerson || undefined,
+          minHours: p.minBookingHours || p.minBookingHours || undefined,
+          teamRates: { S: p.teamRates.S, M: p.teamRates.M, L: p.teamRates.L }
+        };
+      }
+      if (teamOverride && teamOverride !== 'auto') opts.teamOverride = teamOverride;
+
+    } else if (teamOverride && teamOverride !== 'auto') {
+      opts.teamOverride = teamOverride; // allow local PRICING override of team
+    }
+    // attach smart quick options
+    opts.smartOptions = {
+      numWorkers: numWorkersInput > 0 ? Number(numWorkersInput) : undefined,
+      hourlyRate: hourlyRateInput > 0 ? Number(hourlyRateInput) : undefined,
+      stairsStatus,
+      walkingDistance,
+      packingProvider,
+      numBoxes: numBoxesManual ? Number(numBoxesManual) : undefined,
+      demontage,
+      assembly,
+      priceTier,
+      markupPercent: Number(markupPercent)
+    };
+
+    const result = calculateQuoteLogic(formData, totalVolume, formData.m2, opts);
+    setQuote(result);
+  };
+
+  const copyToClipboard = () => {
+    const text = `Angebot: ${quote.min}€ - ${quote.max}€ (Netto)`;
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="min-h-screen font-sans text-white bg-gradient-to-br from-[#130f25] via-[#241245] to-[#0f0726] selection:bg-purple-500" dir="rtl">
+      <div className="max-w-6xl mx-auto p-4 md:p-6">
+        
+        {/* Header */}
+        <div className="bg-white/5 border border-white/10 p-4 mb-6 rounded-2xl flex justify-between items-center backdrop-blur-xl">
+          <div className="flex items-center gap-3">
+            <div className="bg-purple-600 p-2 rounded-lg"><Truck size={24} /></div>
+            <div>
+              <h1 className="text-xl font-bold">Smart<span className="text-purple-300">Mover</span> Pro</h1>
+              <p className="text-xs text-gray-400">Enterprise Edition v5.0</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <div className="text-sm text-gray-400">Pricing source:</div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setPricingSource('local')} className={`px-3 py-1 rounded-lg text-sm ${pricingSource === 'local' ? 'bg-purple-600 text-white' : 'bg-white/5 text-gray-300'}`}>Local PRICING</button>
+            <button onClick={() => setPricingSource('market')} className={`px-3 py-1 rounded-lg text-sm ${pricingSource === 'market' ? 'bg-purple-600 text-white' : 'bg-white/5 text-gray-300'}`}>Hamburg Market 2025</button>
+            <select value={teamOverride} onChange={(e) => setTeamOverride(e.target.value)} className="ml-3 bg-black/20 border border-white/5 text-sm rounded-lg p-2 text-white">
+              <option value="auto">Auto team</option>
+              <option value="S">Team S (2)</option>
+              <option value="M">Team M (3)</option>
+              <option value="L">Team L (4)</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Inputs Section */}
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex bg-white/5 p-1 rounded-xl border border-white/10 gap-1 flex-wrap">
+              <button onClick={() => setActiveTab('text')} className={`flex-1 min-w-32 py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'text' ? 'bg-purple-600 text-white' : 'text-gray-400'}`}>
+                <Search size={16} /> تحليل النص
+              </button>
+              <button onClick={() => setActiveTab('inventory')} className={`flex-1 min-w-32 py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'inventory' ? 'bg-purple-600 text-white' : 'text-gray-400'}`}>
+                <PackageOpen size={16} /> الجرد والنتائج
+              </button>
+              <button 
+                onClick={() => setActiveTab('templates')} 
+                className={`flex-1 min-w-32 py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'templates' ? 'bg-indigo-600 text-white' : 'bg-black/20 text-indigo-300 hover:bg-black/30'}`}
+                title="نماذج جاهزة"
+              >
+                <Box size={16} /> نماذج جاهزة
+              </button>
+            </div>
+
+            <div className="bg-white/5 border border-white/10 p-6 rounded-3xl min-h-[500px]">
+              {/* Smart Quick Options */}
+              <div className="mb-4 bg-black/20 p-4 rounded-xl border border-white/5 grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <div className="text-xs text-gray-300 font-semibold">Schnelle Optionen / خيارات ذكية</div>
+                  <div className="flex gap-2 items-center">
+                    <label className="text-xs text-gray-400">Arbeiter (عدد العمال)</label>
+                    <input type="number" min="0" value={numWorkersInput} onChange={(e)=>setNumWorkersInput(e.target.value)} className="ml-auto bg-black/30 border border-white/10 rounded px-2 py-1 text-sm w-24" />
+                  </div>
+                  <div className="flex gap-2 items-center">
+                    <label className="text-xs text-gray-400">Stundenlohn (€) / أجر الساعة</label>
+                    <input type="number" min="0" value={hourlyRateInput} onChange={(e)=>setHourlyRateInput(e.target.value)} className="ml-auto bg-black/30 border border-white/10 rounded px-2 py-1 text-sm w-24" />
+                  </div>
+                  <div className="flex gap-2 items-center">
+                    <label className="text-xs text-gray-400">Treppe / الدرج</label>
+                    <select value={stairsStatus} onChange={(e)=>setStairsStatus(e.target.value)} className="ml-auto bg-black/30 border border-white/10 rounded px-2 py-1 text-sm">
+                      <option value="normal">normal</option>
+                      <option value="narrow">eng / ضيق</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-xs text-gray-300 font-semibold">Accessibility / وصول</div>
+                  <div className="flex gap-2 items-center">
+                    <label className="text-xs text-gray-400">Walk distance / مسافة المشي</label>
+                    <select value={walkingDistance} onChange={(e)=>setWalkingDistance(e.target.value)} className="ml-auto bg-black/30 border border-white/10 rounded px-2 py-1 text-sm">
+                      <option value="door">vor der Tür (inkl.)</option>
+                      <option value="50">> 50 m</option>
+                      <option value="100">> 100 m</option>
+                      <option value="very">sehr weit</option>
+                    </select>
+                  </div>
+
+                  <div className="flex gap-2 items-center">
+                    <label className="text-xs text-gray-400">Packen übernimmt / من يقوم بالتغليف</label>
+                    <select value={packingProvider} onChange={(e)=>setPackingProvider(e.target.value)} className="ml-auto bg-black/30 border border-white/10 rounded px-2 py-1 text-sm">
+                      <option value="self">Selbst packen</option>
+                      <option value="vendor">Anbieter packt</option>
+                    </select>
+                  </div>
+                  <div className="flex gap-2 items-center">
+                    <label className="text-xs text-gray-400">Anzahl Kartons (يدوي)</label>
+                    <input type="number" min="0" value={numBoxesManual} onChange={(e)=>setNumBoxesManual(e.target.value)} className="ml-auto bg-black/30 border border-white/10 rounded px-2 py-1 text-sm w-32" />
+                  </div>
+                </div>
+
+                <div className="md:col-span-2 flex items-center gap-3 mt-2">
+                  <label className="text-xs text-gray-400">Zusatz: Demontage / فك</label>
+                  <input type="checkbox" checked={demontage} onChange={e=>setDemontage(e.target.checked)} className="ml-1" />
+                  <label className="text-xs text-gray-400 ml-4">Zusatz: Montage / تركيب</label>
+                  <input type="checkbox" checked={assembly} onChange={e=>setAssembly(e.target.checked)} className="ml-1" />
+                  <div className="ml-auto text-xs text-gray-400">Preis-Level:
+                    <select value={priceTier} onChange={e=>setPriceTier(e.target.value)} className="ml-2 bg-black/20 border border-white/5 rounded px-2 py-1 text-sm">
+                      <option value="mittel">mittel</option>
+                      <option value="oberesMittel">oberes Mittel</option>
+                      <option value="hoch">hoch</option>
+                    </select>
+                  </div>
+                  <div className="ml-3 text-xs text-gray-400">Marge:
+                    <select value={markupPercent} onChange={e=>setMarkupPercent(e.target.value)} className="ml-2 bg-black/20 border border-white/5 rounded px-2 py-1 text-sm">
+                      <option value={10}>10%</option>
+                      <option value={15}>15%</option>
+                      <option value={20}>20%</option>
+                      <option value={30}>30%</option>
+                      <option value={40}>40%</option>
+                      <option value={50}>50%</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              {activeTab === 'text' && (
+                <div className="animate-fadeIn">
+                  <label className="block text-sm text-purple-200 mb-2">النص الألماني (Lead Text):</label>
+                  <textarea 
+                    value={textInput} onChange={(e) => setTextInput(e.target.value)}
+                    placeholder="Regionaler Umzug..."
+                    className="w-full h-64 bg-black/30 border border-white/10 rounded-xl p-4 text-white font-mono text-sm focus:ring-2 focus:ring-purple-500 outline-none mb-4"
+                  />
+                  <button onClick={handleParse} className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 py-4 rounded-xl font-bold shadow-lg hover:scale-[1.02] transition-transform">
+                    تحليل واستخراج البيانات
+                  </button>
+                  {extractedInfo.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                       {extractedInfo.map((info, i) => <span key={i} className="text-xs bg-green-500/20 px-2 py-1 rounded text-green-200 border border-green-500/30">{info}</span>)}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'inventory' && (
+                <>
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <input id="useManual" type="checkbox" checked={useManualInventory} onChange={e=>setUseManualInventory(e.target.checked)} className="ml-1" />
+                      <label htmlFor="useManual" className="text-sm text-gray-300">استخدام قائمة يدوية / Use manual inventory</label>
+                    </div>
+                    {useManualInventory && (
+                      <div className="text-xs text-gray-400">ادخل القائمة يدوياً او الصق النص (مثال: "Bett 2\nSofa\nAnzahl der Umzugskartons: 5")</div>
+                    )}
+                  </div>
+
+                  {useManualInventory && (
+                    <div className="bg-gradient-to-r from-purple-600/20 to-indigo-600/20 border border-purple-500/30 rounded-xl p-4 mb-4">
+                      <div className="text-sm font-bold text-purple-200 mb-3">اختر نموذج جاهز / Choose Template:</div>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        {Object.entries(MOVE_TEMPLATES).map(([key, template]) => (
+                          <button
+                            key={key}
+                            onClick={() => {
+                              setSelectedTemplate(key);
+                              applyTemplate(key);
+                            }}
+                            className={`p-3 rounded-lg border transition-all text-sm font-semibold ${
+                              selectedTemplate === key
+                                ? 'bg-purple-600 border-purple-400 text-white'
+                                : 'bg-black/20 border-white/10 text-gray-300 hover:bg-black/30'
+                            }`}
+                          >
+                            <div>{template.name}</div>
+                            <div className="text-xs text-gray-400 mt-1">
+                              {template.items.length} عناصر • {template.boxes} صندوق
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {useManualInventory && selectedTemplate && selectedTemplate !== 'custom' && (
+                    <>
+                      <div className="bg-gradient-to-r from-indigo-600/10 to-purple-600/10 rounded-xl p-4 mb-4 border border-indigo-500/20">
+                        <div className="text-xs font-bold text-indigo-200 mb-3">معلومات النموذج / Template Details:</div>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                          <div>
+                            <label className="text-xs text-gray-400">الطابق الأول / Start Floor</label>
+                            <div className="mt-1 px-2 py-1 bg-black/30 rounded text-sm text-white font-semibold">{MOVE_TEMPLATES[selectedTemplate].floorOrigin === 0 ? 'Erdgeschoss' : MOVE_TEMPLATES[selectedTemplate].floorOrigin}</div>
+                          </div>
+                          <div>
+                            <label className="text-xs text-gray-400">الطابق النهائي / End Floor</label>
+                            <div className="mt-1 px-2 py-1 bg-black/30 rounded text-sm text-white font-semibold">{MOVE_TEMPLATES[selectedTemplate].floorDest === 0 ? 'Erdgeschoss' : MOVE_TEMPLATES[selectedTemplate].floorDest}</div>
+                          </div>
+                          <div>
+                            <label className="text-xs text-gray-400">مصعد / Elevator</label>
+                            <div className="mt-1 px-2 py-1 bg-black/30 rounded text-sm text-white font-semibold">{MOVE_TEMPLATES[selectedTemplate].elevator ? '✓ نعم' : '✗ لا'}</div>
+                          </div>
+                          <div>
+                            <label className="text-xs text-gray-400">المسافة / Distance</label>
+                            <div className="mt-1 px-2 py-1 bg-black/30 rounded text-sm text-white font-semibold">{MOVE_TEMPLATES[selectedTemplate].distance} km</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-black/20 rounded-xl p-4 mb-4 border border-white/5">
+                        <div className="text-xs font-bold text-purple-200 mb-3">العناصر المختارة / Selected Items:</div>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-40 overflow-y-auto">
+                          {MOVE_TEMPLATES[selectedTemplate].items.map((item, idx) => (
+                            <div key={idx} className="bg-black/30 border border-purple-500/30 rounded-lg p-2 text-xs">
+                              <div className="text-purple-200 font-semibold capitalize">{item.keyword}</div>
+                              <div className="text-gray-400">
+                                الحجم: <span className="text-white">{item.size === 'l' ? 'كبير' : 'متوسط'}</span> | الكمية: <span className="text-white font-bold">{item.qty}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="mt-3 pt-3 border-t border-white/5 text-xs text-gray-400">
+                          إجمالي الصناديق: <span className="text-purple-300 font-bold">{MOVE_TEMPLATES[selectedTemplate].boxes}</span> • 
+                          المساحة: <span className="text-purple-300 font-bold">{MOVE_TEMPLATES[selectedTemplate].m2} m²</span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {useManualInventory && (
+                    <div className="bg-black/10 rounded-xl p-3 mb-4 border border-white/5">
+                      <textarea value={manualInventoryText} onChange={e=>setManualInventoryText(e.target.value)} placeholder="Bett 2\nSofa\nAnzahl der Umzugskartons: 5" className="w-full h-32 bg-black/20 border border-white/5 rounded p-3 text-sm font-mono" />
+                      {/* quick insert controls */}
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mt-3 items-center">
+                        <select value={quickItem} onChange={e=>{ setQuickItem(e.target.value); const itm = FURNITURE_CATALOG.find(i=>i.id===e.target.value); if (itm) setQuickSize(Object.keys(itm.sizes)[0]); }} className="bg-black/20 border border-white/5 rounded p-2 text-sm">
+                          {FURNITURE_CATALOG.map(it=> (
+                            <option key={it.id} value={it.id}>{it.name}</option>
+                          ))}
+                        </select>
+
+                        <select value={quickSize} onChange={e=>setQuickSize(e.target.value)} className="bg-black/20 border border-white/5 rounded p-2 text-sm">
+                          {Object.keys(FURNITURE_CATALOG.find(i=>i.id===quickItem).sizes).map(s => (
+                            <option key={s} value={s}>{FURNITURE_CATALOG.find(i=>i.id===quickItem).labels[s] || s}</option>
+                          ))}
+                        </select>
+
+                        <input type="number" min="1" value={quickQty} onChange={e=>setQuickQty(Number(e.target.value)||1)} className="bg-black/20 border border-white/5 rounded p-2 text-sm" />
+
+                        <div className="flex gap-2">
+                          <button onClick={()=>{
+                            // Insert a line into the manual textarea that maps to the selected item and size.
+                            const id = quickItem;
+                            const size = quickSize;
+                            // find a keyword that maps to this id+size
+                            const kw = Object.keys(KEYWORD_MAPPING).find(k => KEYWORD_MAPPING[k].id === id && KEYWORD_MAPPING[k].size === size);
+                            let line;
+                            if (kw) line = `${kw} ${quickQty}`;
+                            else {
+                              // fallback to item name (include german token if available) and size label
+                              const itemObj = FURNITURE_CATALOG.find(i=>i.id===id);
+                              const label = itemObj.labels && itemObj.labels[size] ? itemObj.labels[size] : size;
+                              // include a small synthetic dimension hint so parser can detect size
+                              const dims = size === 'm' ? '120x70x40' : size === 'l' ? '200x90x100' : '240x120x110';
+                              line = `${itemObj.name.split('/')[0].trim()} ${label} ${quickQty} (BHT ${dims})`;
+                            }
+                            const cur = manualInventoryText ? (manualInventoryText.trim() + '\n' + line) : line;
+                            setManualInventoryText(cur);
+                          }} className="px-3 py-1 bg-purple-600 rounded text-sm">إدراج العنصر</button>
+                          <button onClick={()=>{
+                            // quick autofill: insert a sample 'big' or 'small' dimension set
+                            const auto = `${FURNITURE_CATALOG.find(i=>i.id===quickItem).name.split('/')[0].trim()} ${quickQty} (BHT ${quickSize === 'm' ? '120x70x40' : quickSize === 'l' ? '200x90x100' : '240x120x110'})`;
+                            const cur = manualInventoryText ? (manualInventoryText.trim() + '\n' + auto) : auto;
+                            setManualInventoryText(cur);
+                          }} className="px-3 py-1 bg-white/5 rounded text-sm">إدراج مع أبعاد</button>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 mt-2">
+                        <button onClick={()=>{
+                          const res = parseLeadTextLogic(manualInventoryText);
+                          if (res) {
+                            setInventory(res.inventory);
+                            setFormData({ ...formData, ...res.formData });
+                            setExtractedInfo(res.infoLog);
+                          }
+                        }} className="px-3 py-1 text-sm bg-purple-600 rounded">تطبيق القائمة اليدوية</button>
+                        <button onClick={()=>{ setManualInventoryText(''); setInventory({}); setFormData({ m2: 0, distanceKm: 0, floorOrigin: 0, floorDest: 0 }); setExtractedInfo([]); }} className="px-3 py-1 text-sm bg-white/5 rounded">مسح</button>
+                      </div>
+                    </div>
+                  )}
+
+                <div className="animate-fadeIn pb-20 relative">
+                  <div className="flex justify-between items-center mb-4 border-b border-white/10 pb-2">
+                    <h2 className="text-lg font-bold">قائمة الأثاث</h2>
+                    <span className="text-purple-300 font-bold text-xl">{totalVolume.toFixed(2)} m³</span>
+                  </div>
+                  
+                  {/* Inventory List */}
+                  <div className="space-y-3 max-h-[400px] overflow-y-auto custom-scrollbar">
+                    {FURNITURE_CATALOG.map(item => {
+                       const hasItem = Object.keys(item.sizes).some(size => inventory[`${item.id}-${size}`]);
+                       if (!hasItem) return null;
+                       return (
+                         <div key={item.id} className="bg-black/20 rounded-xl p-3 border border-white/5 flex justify-between items-center">
+                            <div className="flex items-center gap-3">
+                              <span className="text-purple-300">{IconMap[item.iconName]}</span>
+                              <span className="font-bold text-sm">{item.name}</span>
+                            </div>
+                            <div className="flex gap-2">
+                              {Object.entries(item.sizes).map(([size, vol]) => {
+                                const count = inventory[`${item.id}-${size}`];
+                                if(!count) return null;
+                                return (
+                                  <div key={size} className="bg-purple-600/20 border border-purple-500/30 px-2 py-1 rounded text-xs text-purple-200">
+                                    {item.labels[size]}: <b>{count}</b>
+                                  </div>
+                                )
+                              })}
+                            </div>
+                         </div>
+                       )
+                    })}
+                  </div>
+
+                  <div className="absolute -bottom-6 left-0 right-0 p-4 bg-[#181130] border-t border-white/10">
+                     <button onClick={handleCalculate} className="w-full bg-purple-600 py-3 rounded-xl font-bold hover:bg-purple-500 transition-colors">حساب السعر النهائي</button>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'templates' && (
+                <div className="animate-fadeIn">
+                  <div className="mb-4">
+                    <h2 className="text-lg font-bold text-purple-200 mb-4">قم بتحديد نموذج جاهز لبدء الحساب السريع</h2>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4">
+                    {Object.entries(MOVE_TEMPLATES).map(([key, template]) => (
+                      <div 
+                        key={key}
+                        onClick={() => {
+                          applyTemplate(key);
+                          setSelectedTemplate(key);
+                          setUseManualInventory(true);
+                          setActiveTab('inventory');
+                        }}
+                        className="group cursor-pointer bg-gradient-to-br from-indigo-600/20 to-purple-600/20 border border-indigo-500/30 hover:border-indigo-400/60 p-6 rounded-2xl transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-indigo-500/20"
+                      >
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <h3 className="text-xl font-bold text-indigo-200 group-hover:text-indigo-100">{template.name}</h3>
+                          </div>
+                          <div className="text-3xl group-hover:scale-125 transition-transform">
+                            {key === 'small' ? '📦' : key === 'medium' ? '📦📦' : '📦📦📦'}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                          <div className="bg-black/30 rounded-lg p-3">
+                            <div className="text-xs text-gray-400">عدد العناصر</div>
+                            <div className="text-lg font-bold text-indigo-200">{template.items.length}</div>
+                          </div>
+                          <div className="bg-black/30 rounded-lg p-3">
+                            <div className="text-xs text-gray-400">الصناديق</div>
+                            <div className="text-lg font-bold text-indigo-200">{template.boxes}</div>
+                          </div>
+                          <div className="bg-black/30 rounded-lg p-3">
+                            <div className="text-xs text-gray-400">المسافة</div>
+                            <div className="text-lg font-bold text-indigo-200">{template.distance} km</div>
+                          </div>
+                          <div className="bg-black/30 rounded-lg p-3">
+                            <div className="text-xs text-gray-400">مصعد</div>
+                            <div className="text-lg font-bold text-indigo-200">{template.elevator ? '✓ نعم' : '✗ لا'}</div>
+                          </div>
+                        </div>
+
+                        <div className="bg-black/20 rounded-lg p-3 mb-4">
+                          <div className="text-xs text-gray-400 mb-2">قائمة العناصر:</div>
+                          <div className="flex flex-wrap gap-2">
+                            {template.items.map((item, idx) => (
+                              <span key={idx} className="text-xs bg-indigo-600/30 text-indigo-200 px-2 py-1 rounded border border-indigo-500/20">
+                                {item.keyword} ({item.qty}x)
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <button className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-xl font-bold hover:from-indigo-500 hover:to-purple-500 transition-all group-hover:shadow-lg group-hover:shadow-indigo-500/30">
+                          اختيار هذا النموذج ➜
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Results Section */}
+          <div className="lg:col-span-5">
+            {quote ? (
+              <div className="bg-white/5 border border-white/10 p-6 rounded-3xl animate-slideUp text-center">
+                <h3 className="text-purple-200 text-xs font-bold uppercase mb-2">تقدير التكلفة (Netto)</h3>
+                <div className="flex items-center justify-center gap-2 mb-6">
+                   <span className="text-5xl font-bold">{quote.min}</span>
+                   <span className="text-xl text-purple-300">-</span>
+                   <span className="text-5xl font-bold">{quote.max}</span>
+                   <span className="text-xl font-light text-purple-300">€</span>
+                </div>
+                <div className="bg-black/30 p-4 rounded-xl text-left space-y-2 text-sm text-gray-300 border border-white/5">
+                  <div className="flex justify-between"><span>الفريق:</span> <b className="text-white">{quote.details.team} رجال + شاحنة</b></div>
+                  <div className="flex justify-between"><span>الوقت المقدر:</span> <b className="text-white">{quote.details.hours} ساعة</b></div>
+                  <div className="flex justify-between"><span>الحجم:</span> <b className="text-white">{quote.details.volume} m³</b></div>
+                </div>
+                
+                <div className="mt-4 bg-black/40 p-3 rounded-xl text-xs font-mono text-gray-400 text-left relative" dir="ltr">
+                    <button onClick={copyToClipboard} className="absolute top-2 right-2 hover:text-white">{copied ? <CheckCircle size={14}/> : <Copy size={14}/>}</button>
+                    <p>Sehr geehrte Damen und Herren,</p>
+                    <p>Festpreisangebot: {quote.min}€ - {quote.max}€ (Netto)</p>
+                    <p>Details: {quote.details.team} Mann, {quote.details.volume}m³, {formData.distanceKm}km.</p>
+                </div>
+              </div>
+            ) : (
+              <div className="h-full min-h-[200px] flex items-center justify-center text-gray-500 bg-white/5 rounded-3xl border border-dashed border-white/10">
+                في انتظار التحليل والحساب...
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      <style jsx>{`
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #555; border-radius: 2px; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-slideUp { animation: slideUp 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .animate-fadeIn { animation: fadeIn 0.4s ease-out forwards; }
+      `}</style>
+    </div>
+  );
+}
+
+
+
+function DetailBox({ label, value }) {
+  return (
+    <div className="bg-white/5 border border-white/5 rounded-xl p-3 text-center">
+      <div className="text-[10px] text-gray-400 mb-1">{label}</div>
+      <div className="text-lg font-bold text-white">{value}</div>
+    </div>
+  )
+}
